@@ -1,0 +1,5 @@
+"STARTUP.obj",
+"²âÎÂ.obj",
+"TM1637.obj" 
+TO "²âÎÂ" 
+RAMSIZE(256) 

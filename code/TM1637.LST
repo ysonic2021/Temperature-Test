@@ -1,0 +1,113 @@
+C51 COMPILER V8.02   TM1637                                                                01/04/2021 14:32:32 PAGE 1   
+
+
+C51 COMPILER V8.02, COMPILATION OF MODULE TM1637
+OBJECT MODULE PLACED IN TM1637.OBJ
+COMPILER INVOKED BY: D:\Keil\C51\BIN\C51.EXE TM1637.C BROWSE DEBUG OBJECTEXTEND
+
+line level    source
+
+   1          #include  "reg51.h"
+   2          #include  "intrins.h"
+   3          #include  "TM1637.h"
+   4          
+   5          
+   6          void delay_140us( void ) //用于TM1637
+   7          {
+   8   1          unsigned int i;
+   9   1          for(i=0; i<20; i++)
+  10   1            _nop_();
+  11   1      }
+  12          
+  13          /*************************start信号******************************/
+  14          void TM1637_start( void )
+  15          {
+  16   1              CLK = 1;
+  17   1              DIO = 1;
+  18   1              delay_140us();
+  19   1              DIO = 0;
+  20   1              delay_140us();
+  21   1              CLK = 0;
+  22   1              delay_140us();
+  23   1      }
+  24          
+  25          /******************************stop信号****************************/
+  26          void TM1637_stop( void )
+  27          {
+  28   1              CLK = 0;
+  29   1              delay_140us();
+  30   1              DIO = 0;
+  31   1              delay_140us();
+  32   1              CLK = 1;
+  33   1              delay_140us();
+  34   1              DIO = 1;
+  35   1              delay_140us();
+  36   1      }
+  37          
+  38          /*******************************写1bit********************************/
+  39          void TM1637_write1Bit(unsigned char mBit )
+  40          {
+  41   1              CLK = 0;
+  42   1              delay_140us();
+  43   1              if(mBit)
+  44   1                      DIO = 1;
+  45   1              else
+  46   1                      DIO = 0;
+  47   1              delay_140us();  
+  48   1              CLK     = 1;
+  49   1              delay_140us();
+  50   1      }
+  51          
+  52          /*******************************写1byte*********************************/
+  53          
+  54          void TM1637_write1Byte(unsigned char mByte)
+  55          {
+C51 COMPILER V8.02   TM1637                                                                01/04/2021 14:32:32 PAGE 2   
+
+  56   1              char loop = 0;
+  57   1              for(loop = 0; loop < 8; loop++)
+  58   1              {
+  59   2                      TM1637_write1Bit((mByte>>loop)&0x01); //取得最低位      
+  60   2              }
+  61   1              CLK = 0;
+  62   1              delay_140us();
+  63   1              DIO = 1;
+  64   1              delay_140us();
+  65   1              CLK = 1;
+  66   1              delay_140us();
+  67   1      //      while(DIO == 1);  //获得应答位   
+  68   1      }
+  69          
+  70          /*****************************写指令1byte*********************************/
+  71          void TM1637_writeCammand(unsigned char mData)
+  72          {
+  73   1              TM1637_start();
+  74   1              TM1637_write1Byte(mData);  //数据
+  75   1              TM1637_stop();  
+  76   1      }
+  77          
+  78          /***************************固定地址写数据1byte**************************/
+  79          void TM1637_writeData(unsigned char addr, unsigned char mData)
+  80          {
+  81   1              TM1637_start();
+  82   1              TM1637_write1Byte(addr);  //地址
+  83   1              TM1637_write1Byte(mData);  //数据
+  84   1              TM1637_stop();  
+  85   1      }
+  86          
+  87          
+  88          
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    142    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
